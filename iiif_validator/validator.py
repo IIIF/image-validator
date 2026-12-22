@@ -296,14 +296,14 @@ class ImageAPI(object):
         if 'rotation' not in params:
             params['rotation'] = '0'
         if 'quality' not in params:
-            if self.version in ("2.0", "3.0"):
+            if self.version.startswith(("2", "3")):
                 params['quality'] = 'default'
             else:
                 params['quality'] = 'native'        
-        elif params['quality'] == 'grey' and self.version in ("2.0", "3.0"):
+        elif params['quality'] == 'grey' and self.version.startswith(("2", "3")):
             # en-us in 2.0+
             params['quality'] = 'gray'
-        if 'format' not in params and self.version in ("2.0", "3.0"):
+        if 'format' not in params and self.version.startswith(("2", "3")):
             # format is required in 2.0+
             params['format'] = 'jpg'
 
