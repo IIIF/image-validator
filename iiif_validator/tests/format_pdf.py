@@ -29,11 +29,10 @@ class Test_Format_Pdf(BaseTest):
         if wh.getcode() != 200:
             raise ValidatorError('format', 'http response code: {}'.format(wh.getcode()), url, result, 'Failed to retrieve pdf, got response code {}'.format(wh.getcode()))
 
-        with magic.Magic() as m:
-            info = m.id_buffer(img)
-            if not info.startswith('PDF document'):
-                # Not JP2
-                raise ValidatorError('format', info, 'PDF', result)
-            else:
-                result.tests.append('format')
-                return result
+        info = magic.from_buffer(img)
+        if not info.startswith('PDF document'):
+            # Not JP2
+            raise ValidatorError('format', info, 'PDF', result)
+        else:
+            result.tests.append('format')
+            return result
