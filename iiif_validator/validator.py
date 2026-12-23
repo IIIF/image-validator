@@ -135,7 +135,7 @@ class TestSuite(object):
  
 class ImageAPI(object):
 
-    def __init__(self, identifier, server, prefix="", scheme="http", auth="", version="2.0", debug=True):
+    def __init__(self, identifier, server, prefix="", scheme="http", auth="", version="2.0", debug=True, timeout=5):
 
         self.iiifNS = "{http://library.stanford.edu/iiif/image-api/ns/}"
         self.debug = debug
@@ -150,6 +150,7 @@ class ImageAPI(object):
         self.auth = auth
 
         self.version = version
+        self.timeout = timeout
 
         self.last_headers = {}
         self.last_status = 0
@@ -263,7 +264,7 @@ class ImageAPI(object):
         req = Request(url, headers=HEADERS)
 
         try:
-            wh = urlopen(req, timeout=5)
+            wh = urlopen(req, timeout=self.timeout)
         except HTTPError as e:
             wh = e
         except Exception as error:

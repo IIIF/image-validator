@@ -11,6 +11,7 @@ otherwise (number of failed tests).
 from iiif_validator.validator import ValidationInfo,TestSuite,ImageAPI
 import logging
 import optparse
+import random
 import sys
 import traceback
 
@@ -33,6 +34,10 @@ p.add_option('--level', action='store', type='int', default=1,
              help="compliance level to test (default 1)")
 p.add_option('--test', action='append', type='string',
              help="run specific named tests, ignores --level (repeatable)")
+p.add_option('--seed', action='store', type='int',
+             help="seed for the random regions, sizes etc. used in tests, to repeat a run (default unseeded)")
+p.add_option('--timeout', action='store', type='float', default=5,
+             help="timeout in seconds for image and info.json requests (default 5)")
 p.add_option('--verbose', '-v', action='store_true',
              help="be verbose")
 p.add_option('--quiet','-q', action='store_true',
@@ -47,6 +52,9 @@ logging.basicConfig(level=level,format='%(message)s')
 if (not opt.identifier):
     logging.error("No identifier specified, aborting (-h for help)") 
     exit(99)
+
+if (opt.seed is not None):
+    random.seed(opt.seed)
 
 # Run as one shot set of tests with output to stdout
 info2 = ValidationInfo()
@@ -65,7 +73,7 @@ for testname in tests:
         info = ValidationInfo()
         testSuite = TestSuite(info) 
         result = ImageAPI(opt.identifier, opt.server, opt.prefix, opt.scheme, 
-                          opt.auth, opt.version, debug=False)
+                          opt.auth, opt.version, debug=False, timeout=opt.timeout)
         testSuite.run_test(testname, result)
         if result.exception:
             e = result.exception
